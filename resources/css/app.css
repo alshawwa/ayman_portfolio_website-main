@@ -1,0 +1,352 @@
+/* Self-hosted fonts; unicode-range means visitors only download the scripts a page uses. */
+@import '@fontsource/readex-pro/600.css';
+@import '@fontsource/readex-pro/700.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+@import 'tailwindcss';
+
+@source '../views';
+
+/* Brand identity: "Teal & Orange", the cinema color grade. Usage ratio 60 ink / 25 daylight / 10 teal / 5 orange. */
+@theme {
+    --color-ink: #12171b;
+    --color-daylight: #f1f3f2;
+    --color-teal: #1f7a85;
+    --color-teal-ink: #17636d;
+    --color-teal-light: #4fb5c0; /* teal text on dark backgrounds */
+    --color-panel: #161c21; /* raised dark section */
+    --color-orange: #f08a3c;
+    --color-slate: #26303a;
+    --color-slate-line: #3a4650;
+    --color-mist: #9aa7ae;
+
+    --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    --font-sans: 'IBM Plex Sans Arabic', 'Readex Pro', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+    --animate-blink: blink 1.4s steps(2) infinite;
+
+    @keyframes blink {
+        50% {
+            opacity: 0.2;
+        }
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-ink font-sans text-daylight antialiased;
+        font-size: 1.0625rem;
+        line-height: 1.75;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display;
+        line-height: 1.3;
+        text-wrap: balance;
+    }
+
+    /* Arabic marks above the letters (hamza, shadda, damma) need taller lines than Latin, or stacked lines collide. */
+    [dir='rtl'] :is(h1, h2, h3) {
+        line-height: 1.7;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-orange;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+    }
+
+    /* Small mono label for Latin text and numbers only (letter-spacing would break Arabic joining). */
+    .timecode {
+        @apply font-mono text-xs tracking-[0.12em] uppercase;
+        unicode-bidi: isolate;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-md border-2 border-transparent px-5 py-2.5 font-display text-[0.95rem] font-semibold transition-colors duration-150;
+    }
+
+    .btn-primary {
+        @apply bg-orange text-ink hover:bg-[#f59a55];
+    }
+
+    .btn-outline {
+        @apply border-current hover:bg-white/10;
+    }
+
+    .chip {
+        @apply inline-flex shrink-0 items-center rounded-full border border-mist/60 px-4 py-1 text-sm whitespace-nowrap transition-colors hover:border-daylight;
+    }
+
+    .chip[aria-current='page'],
+    .chip[aria-selected='true'],
+    .chip-active {
+        @apply border-daylight bg-daylight text-ink;
+    }
+
+    /* Raised dark panel that alternates with the ink "stage" sections. */
+    .section-panel {
+        @apply border-y border-white/5 bg-panel;
+    }
+
+    .field {
+        @apply w-full rounded-md border border-slate-line bg-slate px-4 py-2.5 text-daylight placeholder:text-mist/70 focus:border-orange focus:outline-none;
+    }
+
+    /* Viewfinder: orange camera corners that frame media on hover/focus. */
+    .viewfinder {
+        @apply relative;
+
+        &::before,
+        &::after {
+            content: '';
+            @apply pointer-events-none absolute inset-2 z-10 opacity-0 transition-opacity duration-200;
+            --c: var(--color-orange);
+            background:
+                linear-gradient(var(--c), var(--c)) top left / 18px 3px,
+                linear-gradient(var(--c), var(--c)) top left / 3px 18px,
+                linear-gradient(var(--c), var(--c)) top right / 18px 3px,
+                linear-gradient(var(--c), var(--c)) top right / 3px 18px;
+            background-repeat: no-repeat;
+        }
+
+        &::after {
+            background:
+                linear-gradient(var(--c), var(--c)) bottom left / 18px 3px,
+                linear-gradient(var(--c), var(--c)) bottom left / 3px 18px,
+                linear-gradient(var(--c), var(--c)) bottom right / 18px 3px,
+                linear-gradient(var(--c), var(--c)) bottom right / 3px 18px;
+            background-repeat: no-repeat;
+        }
+
+        &.is-framed::before,
+        &.is-framed::after,
+        :is(a, button):is(:hover, :focus-visible) &::before,
+        :is(a, button):is(:hover, :focus-visible) &::after {
+            @apply opacity-100;
+        }
+    }
+
+    /* A light, uniform teal & orange grade over covers so the gallery reads as one series. */
+    .grade {
+        @apply relative isolate;
+
+        &::after {
+            content: '';
+            @apply pointer-events-none absolute inset-0;
+            background: linear-gradient(160deg, rgb(31 122 133 / 0.18), transparent 55%, rgb(240 138 60 / 0.14));
+            mix-blend-mode: soft-light;
+        }
+    }
+
+    .grade-placeholder {
+        background: linear-gradient(135deg, #1f7a85 0%, #26303a 45%, #12171b 60%, #f08a3c 130%);
+    }
+
+    /* Film strip divider, used sparingly between sections. */
+    .film-strip {
+        @apply h-2.5 rounded-xs opacity-40;
+        background: repeating-linear-gradient(90deg, var(--color-mist) 0 10px, transparent 10px 18px);
+    }
+
+    .play-badge {
+        @apply absolute inset-0 m-auto grid size-14 place-items-center rounded-full bg-ink/70 text-orange backdrop-blur-sm transition-transform duration-200;
+    }
+
+    .prose-site p {
+        @apply mb-4 max-w-[65ch] last:mb-0;
+    }
+
+    /* Dark "stage": teal key light from the start side, orange rim light from the end, faint monitor grid. */
+    .stage {
+        @apply relative isolate overflow-hidden;
+        background:
+            radial-gradient(60% 55% at var(--key-x, 85%) 10%, rgb(31 122 133 / 0.28), transparent 70%),
+            radial-gradient(45% 50% at var(--rim-x, 10%) 95%, rgb(240 138 60 / 0.16), transparent 70%),
+            var(--color-ink);
+
+        &::before {
+            content: '';
+            @apply pointer-events-none absolute inset-0 -z-10 opacity-[0.07];
+            background-image:
+                linear-gradient(var(--color-mist) 1px, transparent 1px),
+                linear-gradient(90deg, var(--color-mist) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(80% 70% at 50% 40%, #000, transparent);
+        }
+    }
+
+    [dir='ltr'] .stage {
+        --key-x: 15%;
+        --rim-x: 90%;
+    }
+
+    /* Big outlined section number, like a slate on set. */
+    .slate-number {
+        @apply font-display leading-none font-bold text-transparent select-none;
+        /* Explicit stroke colour: currentColor would be transparent here. */
+        -webkit-text-stroke: 1.5px var(--color-mist);
+    }
+
+    /* Timeline ruler: major tick every 80px, minor every 16px. */
+    .ruler {
+        @apply h-3;
+        background:
+            repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 80px) bottom / 100% 12px no-repeat,
+            repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 16px) bottom / 100% 5px no-repeat;
+        opacity: 0.35;
+    }
+
+    /* Camera HUD readouts layered over the hero photo. */
+    .hud {
+        @apply pointer-events-none absolute z-20 font-mono text-[0.68rem] tracking-[0.14em] text-white/85 uppercase;
+        text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+        direction: ltr;
+    }
+
+    .focus-point {
+        @apply pointer-events-none absolute top-[38%] left-1/2 z-20 size-14 -translate-x-1/2 -translate-y-1/2 border border-white/70;
+
+        &::after {
+            content: '';
+            @apply absolute top-1/2 left-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange;
+        }
+    }
+
+    /* Endless ticker of specialties. Content is rendered twice; the copy is aria-hidden. */
+    .marquee {
+        @apply flex overflow-hidden;
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .marquee-track {
+        @apply flex w-max shrink-0 items-center;
+        animation: marquee 45s linear infinite;
+    }
+
+    [dir='rtl'] .marquee-track {
+        animation-name: marquee-rtl;
+    }
+
+    .marquee:hover .marquee-track {
+        animation-play-state: paused;
+    }
+
+    /* A clip on an edit timeline track: rounded block with trim handles. */
+    .clip {
+        @apply relative rounded-[5px] border-x-[5px];
+    }
+
+    /* Work tile: title over the image on a bottom gradient. */
+    .tile-shade {
+        @apply pointer-events-none absolute inset-0 z-[1];
+        background: linear-gradient(to top, rgb(18 23 27 / 0.92), rgb(18 23 27 / 0.25) 45%, transparent 70%);
+    }
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes marquee-rtl {
+    to {
+        transform: translateX(50%);
+    }
+}
+
+@keyframes live-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(240 138 60 / 0.6);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgb(240 138 60 / 0);
+    }
+}
+
+/* Barely-visible film grain over everything; an SVG noise tile, no image request. */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Playhead: an orange line under the header that tracks scroll position. Pure CSS, no JS. */
+@supports (animation-timeline: scroll()) {
+    .playhead {
+        transform-origin: var(--playhead-origin, left);
+        animation: playhead linear both;
+        animation-timeline: scroll(root);
+    }
+
+    [dir='rtl'] .playhead {
+        --playhead-origin: right;
+    }
+
+    @keyframes playhead {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+}
+
+/* Sections enter like a quick cut in the edit. */
+@supports (animation-timeline: view()) {
+    .reveal {
+        animation: cut-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+    }
+
+    @keyframes cut-in {
+        from {
+            opacity: 0;
+            clip-path: inset(0 0 12% 0);
+            translate: 0 1.5rem;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: 0s !important;
+    }
+}
